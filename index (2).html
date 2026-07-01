@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maths Quiz - Std 8</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: linear-gradient(135deg, #1a1a2e, #16213e); min-height: 100vh; color: #fff; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 15px; margin-bottom: 20px; position: relative; }
+        .header h1 { color: #00d4ff; font-size: 1.6rem; margin-bottom: 5px; }
+        .header p { color: #aaa; font-size: 0.85rem; }
+        .host-btn { position: absolute; top: 15px; right: 15px; padding: 8px 15px; background: rgba(255,215,0,0.2); border: 1px solid rgba(255,215,0,0.5); border-radius: 20px; color: #ffd700; cursor: pointer; font-size: 0.75rem; }
+        .host-btn:hover { background: rgba(255,215,0,0.3); }
+        .quiz-info { display: flex; justify-content: space-between; padding: 12px 15px; background: rgba(0,212,255,0.1); border-radius: 10px; margin-bottom: 15px; }
+        .timer { color: #ff6b6b; font-size: 1rem; }
+        .timer.warning { animation: pulse 0.5s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .question-box { background: rgba(255,255,255,0.05); border-radius: 15px; padding: 20px; margin-bottom: 15px; }
+        .q-num { color: #00d4ff; font-size: 0.8rem; margin-bottom: 8px; }
+        .q-text { font-size: 1.05rem; line-height: 1.5; margin-bottom: 20px; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .opt { padding: 14px 18px; background: rgba(255,255,255,0.08); border: 2px solid transparent; border-radius: 10px; cursor: pointer; transition: all 0.3s; font-size: 0.95rem; text-align: left; }
+        .opt:hover { background: rgba(0,212,255,0.15); border-color: #00d4ff; }
+        .opt.correct { background: rgba(0,255,100,0.25); border-color: #00ff64; }
+        .opt.wrong { background: rgba(255,0,100,0.25); border-color: #ff0064; }
+        .btn { width: 100%; padding: 14px; font-size: 1rem; font-weight: 600; border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; }
+        .btn-primary { background: #00d4ff; color: #1a1a2e; }
+        .btn-primary:hover { background: #00b8e6; transform: translateY(-2px); }
+        .btn-gold { background: linear-gradient(135deg, #ffd700, #ffaa00); color: #1a1a2e; }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+        .progress-bar { width: 100%; height: 4px; background: rgba(255,255,255,0.1); border-radius: 4px; margin-bottom: 15px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #00d4ff, #00ff64); transition: width 0.3s; }
+        .screen { display: none; }
+        .screen.active { display: block; }
+        .name-box { background: rgba(255,255,255,0.05); border-radius: 15px; padding: 30px; text-align: center; }
+        .name-box h2 { margin-bottom: 5px; color: #00d4ff; }
+        .name-box p { color: #aaa; margin-bottom: 20px; font-size: 0.9rem; }
+        .name-input { width: 100%; padding: 15px; border: 2px solid rgba(255,255,255,0.2); border-radius: 10px; background: rgba(255,255,255,0.1); color: #fff; font-size: 1.1rem; text-align: center; margin-bottom: 15px; }
+        .name-input:focus { outline: none; border-color: #00d4ff; }
+        .result-box { background: rgba(255,255,255,0.05); border-radius: 15px; padding: 30px; text-align: center; }
+        .result-box h2 { margin-bottom: 20px; }
+        .big-score { font-size: 4rem; font-weight: 700; background: linear-gradient(135deg, #00d4ff, #00ff64); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .score-sub { color: #aaa; margin-bottom: 25px; }
+        .stats-row { display: flex; justify-content: center; gap: 40px; margin: 20px 0; }
+        .stat-item { text-align: center; }
+        .stat-val { font-size: 1.4rem; font-weight: 600; }
+        .stat-val.green { color: #00ff64; }
+        .stat-val.red { color: #ff6b6b; }
+        .stat-val.blue { color: #00d4ff; }
+        .stat-lbl { font-size: 0.75rem; color: #aaa; margin-top: 3px; }
+        .leaderboard-box { background: rgba(255,255,255,0.05); border-radius: 15px; padding: 25px; }
+        .leaderboard-box h2 { text-align: center; color: #ffd700; margin-bottom: 20px; }
+        .lb-table { width: 100%; border-collapse: collapse; }
+        .lb-table th, .lb-table td { padding: 12px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .lb-table th { color: #00d4ff; font-size: 0.85rem; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 1000; }
+        .modal.active { display: flex; }
+        .modal-content { background: #1a1a2e; padding: 30px; border-radius: 15px; text-align: center; width: 90%; max-width: 350px; border: 1px solid rgba(255,215,0,0.3); }
+        .modal-content h3 { color: #ffd700; margin-bottom: 15px; }
+        .modal-content input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; background: rgba(255,255,255,0.1); color: #fff; font-size: 1rem; }
+        .modal-btns { display: flex; gap: 10px; margin-top: 15px; }
+        .modal-btns .btn { padding: 10px; font-size: 0.9rem; }
+        .next-btn { margin-top: 15px; display: none; }
+        .back-btn { margin-top: 15px; }
+        .error-msg { color: #ff6b6b; font-size: 0.85rem; margin-top: 10px; }
+        .save-msg { font-size: 0.85rem; margin-top: 10px; padding: 10px; border-radius: 8px; background: rgba(0,255,100,0.2); color: #00ff64; }
+        .btn-group { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-group .btn { flex: 1; }
+        .notice-box { background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.3); border-radius: 10px; padding: 15px; margin-top: 15px; text-align: center; }
+        .notice-box p { color: #ffd700; font-size: 0.85rem; }
+        .loading { text-align: center; padding: 20px; color: #aaa; }
+        .spinner { border: 3px solid rgba(255,255,255,0.1); border-top: 3px solid #00d4ff; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 0 auto 10px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="host-btn" onclick="openHostModal()">👑 Teacher</button>
+            <h1>📐 Maths Quiz</h1>
+            <p>Std 8 | Chapter: A Square and A Cube</p>
+        </div>
+
+        <div class="screen active" id="nameScreen">
+            <div class="name-box">
+                <h2>👋 Welcome!</h2>
+                <p>Enter your name to start the quiz</p>
+                <input type="text" class="name-input" id="studentName" placeholder="Your Name" maxlength="20">
+                <button class="btn btn-primary" onclick="startQuiz()">Start Quiz →</button>
+            </div>
+        </div>
+
+        <div class="screen" id="quizScreen">
+            <div class="quiz-info">
+                <span>Question: <span id="curQ">1</span> / <span id="totQ">10</span></span>
+                <span class="timer" id="timer">⏱️ 30s</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="progressBar"></div></div>
+            <div class="question-box">
+                <div class="q-num" id="qNum">Question 1</div>
+                <div class="q-text" id="qText">Loading...</div>
+            </div>
+            <div class="options" id="options"></div>
+            <button class="btn btn-primary next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+        </div>
+
+        <div class="screen" id="resultScreen">
+            <div class="result-box">
+                <h2>🎉 Quiz Complete!</h2>
+                <div class="big-score" id="finalScore">0</div>
+                <div class="score-sub">out of <span id="totalQ2">10</span> correct</div>
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-val green" id="correctCount">0</div>
+                        <div class="stat-lbl">Correct</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-val red" id="wrongCount">0</div>
+                        <div class="stat-lbl">Wrong</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-val blue" id="timeUsed">0s</div>
+                        <div class="stat-lbl">Time Taken</div>
+                    </div>
+                </div>
+                <div id="savedMsg" class="save-msg">✅ Result saved to database!</div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="playAgain()">Play Again</button>
+                </div>
+                <div class="notice-box">
+                    <p>📊 Results are saved permanently!<br>Click Teacher button to view all results.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="screen" id="leaderboardScreen">
+            <div class="leaderboard-box">
+                <h2>🏆 All Student Results</h2>
+                <div id="leaderboardContent">
+                    <div class="loading"><div class="spinner"></div><p>Loading results...</p></div>
+                </div>
+                <button class="btn btn-primary back-btn" onclick="backToName()">← Back to Home</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="hostModal">
+        <div class="modal-content">
+            <h3>🔐 Teacher Login</h3>
+            <input type="password" id="hostPass" placeholder="Enter Password">
+            <div id="loginError" class="error-msg" style="display: none;">Incorrect password!</div>
+            <div class="modal-btns">
+                <button class="btn btn-gold" onclick="verifyHostPass()">Login</button>
+                <button class="btn btn-secondary" onclick="closeHostModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        var API_URL = window.location.origin;
+
+        // Questions
+        var allQuestions = [
+            { q: "What is the cube of 4?", o: ["12", "16", "64", "48"], a: 2 },
+            { q: "Which is a perfect square? 1089, 2032, 2048, 1027", o: ["1089", "2032", "2048", "1027"], a: 0 },
+            { q: "The cube root of 27 is:", o: ["3", "9", "6", "12"], a: 0 },
+            { q: "Numbers between squares of 16 and 17?", o: ["16", "32", "34", "17"], a: 1 },
+            { q: "Multiply with 1323 to make perfect cube?", o: ["3", "7", "9", "13"], a: 1 },
+            { q: "Which digit CANNOT be unit place of square?", o: ["4", "6", "8", "5"], a: 2 },
+            { q: "Side of square with area 144 sq units?", o: ["10 units", "12 units", "14 units", "16 units"], a: 1 },
+            { q: "If 12²=144, what is 13²?", o: ["15625", "15876", "169", "168"], a: 2 },
+            { q: "Both square AND cube?", o: ["64", "27", "8", "125"], a: 0 },
+            { q: "Cube root of 10648?", o: ["22", "24", "20", "26"], a: 0 },
+            { q: "√7056 = ?", o: ["84", "86", "82", "88"], a: 0 },
+            { q: "Cube of odd number is:", o: ["Even", "Odd", "Prime", "Zero"], a: 1 },
+            { q: "Square cannot end with:", o: ["1", "6", "8", "9"], a: 2 },
+            { q: "Smallest square divisible by 4, 9, 10?", o: ["360", "900", "1800", "450"], a: 1 },
+            { q: "Total chars in alphanumeric code?", o: ["36", "26", "10", "32"], a: 0 }
+        ];
+
+        var HOST_PASS = "reshma1234";
+        var currentQ = 0, score = 0, wrong = 0, timeLeft = 30;
+        var timerInterval, studentName = "", startTime, quizQs = [], correctIdx = 0;
+
+        function shuffle(arr) {
+            var a = arr.slice();
+            for (var i = a.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var temp = a[i]; a[i] = a[j]; a[j] = temp;
+            }
+            return a;
+        }
+
+        function showScreen(id) {
+            var screens = document.querySelectorAll('.screen');
+            for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
+            document.getElementById(id).classList.add('active');
+        }
+
+        function openHostModal() {
+            document.getElementById('hostModal').classList.add('active');
+            document.getElementById('hostPass').value = '';
+            document.getElementById('loginError').style.display = 'none';
+        }
+
+        function closeHostModal() {
+            document.getElementById('hostModal').classList.remove('active');
+        }
+
+        function verifyHostPass() {
+            if (document.getElementById('hostPass').value === HOST_PASS) {
+                closeHostModal();
+                showLeaderboard();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        function startQuiz() {
+            studentName = document.getElementById('studentName').value.trim();
+            if (!studentName) { alert('Please enter your name'); return; }
+            quizQs = shuffle(allQuestions).slice(0, 10);
+            currentQ = 0; score = 0; wrong = 0; startTime = Date.now();
+            showScreen('quizScreen');
+            document.getElementById('totQ').textContent = quizQs.length;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            var q = quizQs[currentQ];
+            document.getElementById('curQ').textContent = currentQ + 1;
+            document.getElementById('qNum').textContent = 'Question ' + (currentQ + 1);
+            document.getElementById('qText').textContent = q.q;
+            document.getElementById('progressBar').style.width = (currentQ / quizQs.length * 100) + '%';
+            document.getElementById('nextBtn').style.display = 'none';
+            
+            var optIndices = [0, 1, 2, 3];
+            var shuffledOpts = shuffle(optIndices);
+            correctIdx = shuffledOpts.indexOf(q.a);
+            
+            var optsDiv = document.getElementById('options');
+            optsDiv.innerHTML = '';
+            
+            for (var i = 0; i < shuffledOpts.length; i++) {
+                var div = document.createElement('div');
+                div.className = 'opt';
+                div.textContent = q.o[shuffledOpts[i]];
+                div.onclick = (function(d, isCorrect) { return function() { selectOption(d, isCorrect); }; })(div, i === correctIdx);
+                optsDiv.appendChild(div);
+            }
+            startTimer();
+        }
+
+        function startTimer() {
+            timeLeft = 30;
+            updateTimerDisplay();
+            clearInterval(timerInterval);
+            timerInterval = setInterval(function() {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) { clearInterval(timerInterval); handleTimeout(); }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            var t = document.getElementById('timer');
+            t.textContent = '⏱️ ' + timeLeft + 's';
+            t.className = timeLeft <= 10 ? 'timer warning' : 'timer';
+        }
+
+        function handleTimeout() {
+            wrong++;
+            var opts = document.querySelectorAll('.opt');
+            for (var i = 0; i < opts.length; i++) opts[i].style.pointerEvents = 'none';
+            opts[correctIdx].classList.add('correct');
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+
+        function selectOption(el, correct) {
+            clearInterval(timerInterval);
+            var opts = document.querySelectorAll('.opt');
+            for (var i = 0; i < opts.length; i++) opts[i].style.pointerEvents = 'none';
+            if (correct) { el.classList.add('correct'); score++; }
+            else { el.classList.add('wrong'); opts[correctIdx].classList.add('correct'); wrong++; }
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if (currentQ >= quizQs.length) showResult();
+            else loadQuestion();
+        }
+
+        async function showResult() {
+            clearInterval(timerInterval);
+            var totalTime = Math.round((Date.now() - startTime) / 1000);
+            showScreen('resultScreen');
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('totalQ2').textContent = quizQs.length;
+            document.getElementById('correctCount').textContent = score;
+            document.getElementById('wrongCount').textContent = wrong;
+            document.getElementById('timeUsed').textContent = totalTime + 's';
+            
+            try {
+                var resp = await fetch(API_URL + '/api/results', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: studentName, score: score, total: quizQs.length, time: totalTime, date: new Date().toISOString() })
+                });
+                if (resp.ok) {
+                    document.getElementById('savedMsg').textContent = '✅ Result saved to database!';
+                }
+            } catch(e) {
+                document.getElementById('savedMsg').textContent = '⚠️ Could not save (server offline)';
+                document.getElementById('savedMsg').style.background = 'rgba(255,107,107,0.2)';
+                document.getElementById('savedMsg').style.color = '#ff6b6b';
+            }
+        }
+
+        function playAgain() { showScreen('nameScreen'); document.getElementById('studentName').value = ''; }
+        function backToName() { showScreen('nameScreen'); }
+
+        async function showLeaderboard() {
+            showScreen('leaderboardScreen');
+            var content = document.getElementById('leaderboardContent');
+            try {
+                var resp = await fetch(API_URL + '/api/results');
+                var data = await resp.json();
+                if (data.length === 0) {
+                    content.innerHTML = '<div style="text-align:center;padding:40px;color:#aaa;"><p style="font-size:3rem;">📋</p><p>No results yet</p></div>';
+                } else {
+                    var rows = '';
+                    for (var i = 0; i < data.length; i++) {
+                        var entry = data[i];
+                        var icon = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
+                        var color = i === 0 ? '#ffd700' : i === 1 ? '#c0c0c0' : i === 2 ? '#cd7f32' : '#fff';
+                        var date = new Date(entry.date).toLocaleString();
+                        rows += '<tr><td style="color:' + color + ';font-size:1.2rem;">' + icon + '</td><td><strong>' + entry.name + '</strong></td><td style="color:#00ff64;">' + entry.score + '/' + entry.total + '</td><td>' + entry.time + 's</td><td style="color:#aaa;font-size:0.8rem;">' + date + '</td></tr>';
+                    }
+                    content.innerHTML = '<table class="lb-table"><thead><tr><th>Rank</th><th>Student</th><th>Score</th><th>Time</th><th>Date</th></tr></thead><tbody>' + rows + '</tbody></table><div style="background:rgba(0,212,255,0.1);padding:10px;border-radius:8px;margin-top:15px;text-align:center;color:#00d4ff;">Total: ' + data.length + '</div>';
+                }
+            } catch(e) {
+                content.innerHTML = '<div style="text-align:center;padding:40px;color:#ff6b6b;"><p style="font-size:3rem;">⚠️</p><p>Could not load</p></div>';
+            }
+        }
+
+        document.getElementById('studentName').addEventListener('keypress', function(e) { if (e.key === 'Enter') startQuiz(); });
+        document.getElementById('hostPass').addEventListener('keypress', function(e) { if (e.key === 'Enter') verifyHostPass(); });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a1456c968a240cdc',t:'MTc4MjkwOTA0OQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
